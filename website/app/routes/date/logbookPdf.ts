@@ -51,7 +51,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 
   if (!pdf) {
     throw new Response(
-      "PDF rendering is unavailable. Browser Rendering has no local simulator, so this only works on a deployed worker or under `wrangler dev --remote`.",
+      "PDF rendering is unavailable. Browser Rendering has no local simulator, so this only works on a deployed worker, or locally when `cf` is signed in to Cloudflare.",
       { status: 503 },
     );
   }
