@@ -22,10 +22,15 @@ node_modules
 .env
 
 .wrangler
+# Build Output, generated types and local dev state written by `cf`
+.cloudflare
 
 website/.react-router
 website/build
 *.tsbuildinfo
-# Local worker secrets (wrangler dev)
+# Local worker secrets (cf dev)
 website/.dev.vars
 website/.dev.vars.*
+# `cf` also reads API credentials from these
+.env.*
+!.env.example

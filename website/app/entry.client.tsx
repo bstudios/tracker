@@ -10,6 +10,7 @@ import { hydrateRoot } from "react-dom/client";
 import { isRouteErrorResponse } from "react-router";
 import { HydratedRouter } from "react-router/dom";
 import {
+  SENTRY_DATA_COLLECTION,
   SENTRY_DSN,
   SENTRY_ENABLED,
   SENTRY_RELEASE,
@@ -22,14 +23,14 @@ Sentry.init({
   release: SENTRY_RELEASE,
   environment: SENTRY_ENABLED ? "production" : "development",
   tracesSampleRate: SENTRY_TRACES_SAMPLE_RATE,
+  // Only logs the page sends deliberately, via `Sentry.logger.*`, are captured. Unlike the
+  // worker, the browser console is not piped in (there is no `consoleLoggingIntegration`
+  // here): it also carries React's development warnings and whatever Leaflet has to say
+  // about a tile that did not load, none of which is worth a log line.
   integrations: [Sentry.reactRouterTracingIntegration()],
-  // Logs the page sends deliberately, via `Sentry.logger.*`. Unlike the worker, the browser
-  // console is not piped in: it also carries React's development warnings and whatever
-  // Leaflet has to say about a tile that did not load, none of which is worth a log line.
-  enableLogs: true,
   // The login form posts the viewing password and the session cookie is what it buys, so
   // neither is worth sending. Session Replay is left off for the same reason.
-  dataCollection: { cookies: false, httpBodies: [], userInfo: false },
+  dataCollection: SENTRY_DATA_COLLECTION,
 });
 
 /**

@@ -34,8 +34,9 @@ export type LogbookPdf = {
  * Fetch the day's PDF from R2, rendering and storing it if it is not there yet.
  *
  * Returns `null` when Browser Rendering is unavailable — the binding is configured
- * `remote: true` in wrangler.jsonc, so `npm run dev` proxies to the real service rather
- * than simulating it, but it can still fail to reach it (offline, no Cloudflare auth).
+ * `dev: { remote: true }` in cloudflare.config.ts, so `npm run dev` proxies to the real
+ * service rather than simulating it, but it can still fail to reach it (offline, no
+ * Cloudflare auth).
  * Callers should say so rather than fail.
  *
  * Pass `force: true` to skip the cache read and re-render even though a copy already

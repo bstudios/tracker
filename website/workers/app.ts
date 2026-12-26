@@ -8,13 +8,14 @@ import { sentryOptions } from "../app/utils/sentry.server";
 import { DailyLogbookEmailWorkflow as UninstrumentedDailyLogbookEmailWorkflow } from "./logbookEmailWorkflow";
 
 // Workflow classes have to be exported from the worker's entry module for the runtime to
-// find them. The nightly run is driven by `schedules` on its wrangler binding, so there is
-// no `scheduled()` handler here.
+// find them. The nightly run is driven by `schedules` on its `exports.workflow()` entry in
+// `cloudflare.config.ts`, so there is no `scheduled()` handler here.
 //
 // A Workflow runs outside any request, so `withSentry` below never sees it — it needs its
 // own wrapper to get a Sentry scope, and one trace per workflow instance rather than per
 // step. The type alias keeps the name usable in type position as well as value position,
-// which is what `wrangler types` generates against for the `DAILY_LOGBOOK_EMAIL` binding.
+// which is what the types generated from `cloudflare.config.ts` resolve the
+// `DAILY_LOGBOOK_EMAIL` binding against.
 export const DailyLogbookEmailWorkflow = instrumentWorkflowWithSentry(
   sentryOptions,
   UninstrumentedDailyLogbookEmailWorkflow,

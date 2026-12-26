@@ -3,6 +3,7 @@ import {
   type CloudflareOptions,
 } from "@sentry/cloudflare";
 import {
+  SENTRY_DATA_COLLECTION,
   SENTRY_DSN,
   SENTRY_ENABLED,
   SENTRY_RELEASE,
@@ -28,24 +29,17 @@ export const sentryOptions = (env: Env): CloudflareOptions => ({
   release: SENTRY_RELEASE,
   environment: SENTRY_ENABLED ? "production" : "development",
   initialScope: {
+    // Tags reach errors; attributes reach spans and logs, which no longer carry tags.
     tags: { cloudflare_version: env.CF_VERSION_METADATA?.id },
+    attributes: { cloudflare_version: env.CF_VERSION_METADATA?.id },
   },
   tracesSampleRate: SENTRY_TRACES_SAMPLE_RATE,
   // `console.*` is already how the rest of the codebase reports anything worth knowing
   // about — a rejected upload, a logbook email that bounced — so routing the console
   // through Sentry is what actually fills the logs view. The same calls still reach the
   // Workers dashboard; this is an additional sink, not a replacement.
-  enableLogs: true,
   integrations: [
     consoleLoggingIntegration({ levels: ["log", "info", "warn", "error"] }),
   ],
-  dataCollection: {
-    // The admin session is a Cloudflare Access JWT and the viewing session is a signed
-    // cookie; neither is any use in a stack trace and both are a working credential.
-    cookies: false,
-    // Request bodies are the login form (which posts the viewing password) and the
-    // tracker uploads, whose contents are already on the span that handled them.
-    httpBodies: [],
-    userInfo: false,
-  },
+  dataCollection: SENTRY_DATA_COLLECTION,
 });

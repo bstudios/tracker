@@ -12,7 +12,8 @@ import SendTestButton from "@/components/SendTestButton";
 console.log("App started");
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: false,
     shouldSetBadge: false,
   }),
@@ -30,7 +31,9 @@ if (
   REFRESH_TASK_DEFINITION
 ) {
   console.log("Defining task");
-  TaskManager.defineTask("background-location-task", ({ data, error }) => {
+  TaskManager.defineTask<{
+    locations: Array<Location.LocationObject>;
+  }>("background-location-task", async ({ data, error }) => {
     console.log("Task executed");
     if (error) {
       Notifications.scheduleNotificationAsync({
@@ -44,8 +47,7 @@ if (
       return;
     }
     if (data) {
-      const locations = data.locations as Array<Location.LocationObject>;
-      locations.forEach((location) => {
+      data.locations.forEach((location) => {
         sendLocation(location);
       });
     }

@@ -11,6 +11,8 @@
  * environment variable that the browser build would have no way to read.
  */
 
+import type { BrowserOptions } from "@sentry/react";
+
 export const SENTRY_DSN =
   "https://1683d0b8a14e80e1bd464fb23d62e450@o83272.ingest.us.sentry.io/4512129566900224";
 
@@ -41,3 +43,38 @@ export const SENTRY_RELEASE: string | undefined =
  * and the trace you discarded is always the one belonging to the tracker that went quiet.
  */
 export const SENTRY_TRACES_SAMPLE_RATE = 1;
+
+/**
+ * Header and query-string names matching any of these are withheld. It is the list the SDK
+ * applied by itself up to version 10; version 11 sends everything unless told otherwise.
+ */
+const NETWORK_IDENTITY_DENY_LIST = [
+  "forwarded",
+  "-ip",
+  "remote-",
+  "via",
+  "-user",
+];
+
+/**
+ * What the SDK may attach to an event, shared by the browser and the worker.
+ *
+ * Every category is spelled out rather than left to the SDK's default, because from
+ * version 11 that default is "collect it".
+ */
+export const SENTRY_DATA_COLLECTION = {
+  // The admin session is a Cloudflare Access JWT and the viewing session is a signed
+  // cookie; neither is any use in a stack trace and both are a working credential.
+  cookies: false,
+  // Request bodies are the login form (which posts the viewing password) and the
+  // tracker uploads, whose contents are already on the span that handled them.
+  httpBodies: [],
+  userInfo: false,
+  httpHeaders: {
+    request: { deny: NETWORK_IDENTITY_DENY_LIST },
+    response: { deny: NETWORK_IDENTITY_DENY_LIST },
+  },
+  urlQueryParams: { deny: NETWORK_IDENTITY_DENY_LIST },
+  // The values bound to a D1 query include viewing passwords being looked up.
+  databaseQueryData: false,
+} satisfies NonNullable<BrowserOptions["dataCollection"]>;
