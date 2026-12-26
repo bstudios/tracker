@@ -57,7 +57,7 @@ import {
   DISPLAY_TIME_ZONE,
   displayDateTime,
   formatDateTimeMed,
-  formatTime24,
+  formatTime24WithDateUnlessToday,
   toMillisTimestamp,
 } from "~/utils/dateTime";
 import {
@@ -599,7 +599,8 @@ export const Map = (props: MapProps) => {
               maw="100%"
               style={{ textTransform: "none" }}
             >
-              Connection lost · last updated {formatTime24(props.staleSince)}
+              Connection lost · last updated{" "}
+              {formatTime24WithDateUnlessToday(props.staleSince)}
             </Badge>
           </div>
         ) : null}

@@ -16,7 +16,11 @@ import {
 import { Link, type MetaFunction } from "react-router";
 import * as Schema from "~/database/schema.d";
 import { getDb, getPasswordRouteAccess } from "~/routeContext";
-import { formatTime24, formatUtcDay, isTodayUtcDay } from "~/utils/dateTime";
+import {
+  formatTime24WithDateUnlessToday,
+  formatUtcDay,
+  isTodayUtcDay,
+} from "~/utils/dateTime";
 import {
   loadBatteryStatus,
   type BatteryStatusReading,
@@ -285,7 +289,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
                             ? "Not charging · "
                             : ""}
                         {isToday ? "Last reported" : "Last reading"}{" "}
-                        {formatTime24(reading.timestamp)}
+                        {formatTime24WithDateUnlessToday(reading.timestamp)}
                       </Text>
                     </Stack>
                   </Group>

@@ -48,6 +48,22 @@ export const formatDateTimeMed = (rawTimestamp: number) =>
 export const formatTime24 = (rawTimestamp: number) =>
   displayDateTime(rawTimestamp).toLocaleString(DateTime.TIME_24_SIMPLE);
 
+/**
+ * A time for "last seen"-style labels, where the reader will assume a bare time means
+ * today: `14:32` if the timestamp is today in the display zone, `1 Nov, 14:32` if it is
+ * another day this year, and `1 Nov 2025, 14:32` otherwise.
+ */
+export const formatTime24WithDateUnlessToday = (
+  rawTimestamp: number,
+  nowMillis: number = Date.now(),
+) => {
+  const at = displayDateTime(rawTimestamp);
+  const now = DateTime.fromMillis(nowMillis, { zone: DISPLAY_TIME_ZONE });
+  if (at.hasSame(now, "day")) return at.toFormat("HH:mm");
+  if (at.hasSame(now, "year")) return at.toFormat("d LLL, HH:mm");
+  return at.toFormat("d LLL yyyy, HH:mm");
+};
+
 /** e.g. `14:32:07` */
 export const formatTime24WithSeconds = (rawTimestamp: number) =>
   displayDateTime(rawTimestamp).toLocaleString(DateTime.TIME_24_WITH_SECONDS);
